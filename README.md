@@ -214,6 +214,7 @@ trasera del teléfono), para probar la herramienta sin grabarte tú primero:
 |---|---|
 | `samples/mi-pin-05.mp4` | Grabación propia, móvil de espaldas, pantalla no visible |
 | `samples/mi-pin-06.mp4` | Grabación propia, móvil de espaldas, pantalla no visible |
+| `samples/reto-pin-01.mp4` | Grabación de pantalla propia: la herramienta corriendo en Termux |
 
 ```bash
 python3 pin_leak_audit.py --video samples/mi-pin-05.mp4 --keypad-type lockscreen
