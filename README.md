@@ -272,6 +272,12 @@ no está en este repo (es de su autor); aquí solo hay vídeos propios.
 | [samples/mi-pin-06.mp4](https://github.com/norug-es/pin-leak-audit-termux/blob/main/samples/mi-pin-06.mp4) | Grabación propia tecleando con la pantalla oculta, móvil de espaldas |
 | [samples/reto-pin-01.mp4](https://github.com/norug-es/pin-leak-audit-termux/blob/main/samples/reto-pin-01.mp4) | Grabación de pantalla propia: la herramienta corriendo en Termux sobre las tomas de prueba |
 
+### Pitch deck del reto
+
+Presentación de 8 diapositivas con el reto, las herramientas, los tiempos y
+los resultados: [docs/pin-leak-audit-pitch.pdf](https://github.com/norug-es/pin-leak-audit-termux/blob/main/docs/pin-leak-audit-pitch.pdf)
+· [docs/pin-leak-audit-pitch.pptx](https://github.com/norug-es/pin-leak-audit-termux/blob/main/docs/pin-leak-audit-pitch.pptx) (editable)
+
 Pruébalos sin grabarte tú primero:
 
 ```bash
