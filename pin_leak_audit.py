@@ -168,7 +168,7 @@ def read_ppm(path):
 def motion_track(video, fps=20, width=320, thresh=28, overlay_strip=0.22):
     """Devuelve [(t, energía, centroide_norm|None)] por frame."""
     if not shutil.which("ffmpeg"):
-        sys.exit("ERROR: ffmpeg no encontrado. En Termux: pkg install ffmpeg")
+        sys.exit("ERROR: ffmpeg no encontrado. En Termux: pkg install ffmpeg | En Windows (PowerShell): winget install Gyan.FFmpeg")
     tmp = tempfile.mkdtemp(prefix="pinleak_")
     try:
         subprocess.run(

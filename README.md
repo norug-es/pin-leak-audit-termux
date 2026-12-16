@@ -63,6 +63,51 @@ termux-setup-storage
 `termux-setup-storage` da acceso a tu carpeta Download como
 `~/storage/downloads/`.
 
+## 🪟 Instalación en Windows (PowerShell)
+
+Requisitos: Python 3 y ffmpeg. Con [winget](https://learn.microsoft.com/windows/package-manager/winget/):
+
+En PowerShell (Windows, local):
+```powershell
+winget install Python.Python.3.12 Gyan.FFmpeg Git.Git
+```
+
+Cierra y reabre PowerShell para que recoja el PATH, y clona el repo:
+
+En PowerShell (Windows, local):
+```powershell
+git clone https://github.com/norug-es/pin-leak-audit-termux.git
+cd pin-leak-audit-termux
+py --version
+ffmpeg -version
+```
+
+Demo sintética (sin vídeo):
+
+En PowerShell (Windows, local):
+```powershell
+py pin_leak_audit.py --demo-pin 8419
+```
+
+Auditar tu propio vídeo (teclado grande de bloqueo), con el vídeo en tu
+carpeta de Descargas:
+
+En PowerShell (Windows, local):
+```powershell
+py pin_leak_audit.py --video "$env:USERPROFILE\Downloads\mi-video.mp4" --keypad-type lockscreen
+```
+
+Y con uno de los vídeos de ejemplo del repo:
+
+En PowerShell (Windows, local):
+```powershell
+py pin_leak_audit.py --video samples\mi-pin-05.mp4 --keypad-type lockscreen
+```
+
+La herramienta es solo Python stdlib + ffmpeg, sin rutas específicas de
+Termux: las mismas opciones (`--keypad-type`, `--keypad`, `--known-pin`,
+`--taps`, `--json`) funcionan igual en Windows y en Termux.
+
 ## 🚀 Uso
 
 ### 1. Demo sintética (sin vídeo)
@@ -204,22 +249,62 @@ sale de tu teléfono.
 
 [MIT](LICENSE) © norug-es
 
-## 🎬 Vídeos de ejemplo propios
+## 🎬 El reto: vídeos y cómo se creó
 
-En [`samples/`](samples/) hay vídeos de prueba grabados por el propio
-autor del proyecto tecleando con la pantalla oculta (solo se ve la parte
-trasera del teléfono), para probar la herramienta sin grabarte tú primero:
+### El reto
 
-| Archivo | Descripción |
+El punto de partida fue un [post de LinkedIn de Marc Vidal](https://lnkd.in/p/eGYCHbdA):
+graban un iPhone **por detrás, con la pantalla totalmente oculta**, solo se ve
+el pulgar tecleando el PIN de 4 dígitos, y un modelo multimodal
+(GPT-6.3 Astra, según el post) devuelve su top-10 de PIN candidatos,
+acertando 4 de 5 intentos de prueba. Es *shoulder-surfing* automatizado:
+filtración visual del PIN sin ver la pantalla.
+
+El reto: **replicar eso en local, en el propio teléfono con Termux**, sin
+nube y sin enviar el vídeo a ningún servidor. El material del post original
+no está en este repo (es de su autor); aquí solo hay vídeos propios.
+
+### Vídeos del reto (propios, en este repo)
+
+| Vídeo | Qué se ve |
 |---|---|
-| `samples/mi-pin-05.mp4` | Grabación propia, móvil de espaldas, pantalla no visible |
-| `samples/mi-pin-06.mp4` | Grabación propia, móvil de espaldas, pantalla no visible |
-| `samples/reto-pin-01.mp4` | Grabación de pantalla propia: la herramienta corriendo en Termux |
+| [samples/mi-pin-05.mp4](https://github.com/norug-es/pin-leak-audit-termux/blob/main/samples/mi-pin-05.mp4) | Grabación propia tecleando con la pantalla oculta, móvil de espaldas |
+| [samples/mi-pin-06.mp4](https://github.com/norug-es/pin-leak-audit-termux/blob/main/samples/mi-pin-06.mp4) | Grabación propia tecleando con la pantalla oculta, móvil de espaldas |
+| [samples/reto-pin-01.mp4](https://github.com/norug-es/pin-leak-audit-termux/blob/main/samples/reto-pin-01.mp4) | Grabación de pantalla propia: la herramienta corriendo en Termux sobre las tomas de prueba |
+
+Pruébalos sin grabarte tú primero:
 
 ```bash
 python3 pin_leak_audit.py --video samples/mi-pin-05.mp4 --keypad-type lockscreen
 python3 pin_leak_audit.py --video samples/mi-pin-06.mp4 --keypad-type lockscreen
 ```
 
+### Cómo se creó
+
+1. **Análisis del vídeo de inspiración**: frames cada pocos segundos para
+   entender el flujo — entrada: vídeo sin pantalla; salida: top-10 de PIN
+   candidatos ordenados por probabilidad.
+2. **Primera versión local**: visión clásica sin dependencias (Python stdlib
+   + ffmpeg): diferencia entre frames → centroide del pulgar → picos de
+   movimiento = taps → mapeo al teclado 3×4 → probabilidades por dígito →
+   top-10 + riesgo + mitigación.
+3. **Prueba real y fallo**: al correrla sobre las tomas del reto, los
+   candidatos salían muy lejos de los PIN marcados. El rectángulo de teclado
+   por defecto no coincidía con el encuadre y el detector perdía taps.
+4. **Calibración**: detector por ráfagas a 20 fps (4 taps en las 5 tomas),
+   exclusión del overlay del montaje, tipos de teclado
+   `--keypad-type lockscreen|alphanumeric` y rectángulo calibrado
+   `--keypad 0.65,0.25,0.85,0.75` para aquel encuadre.
+5. **Resultado honesto**: el PIN real mejoró en las cinco tomas, pero quedó
+   entre los puestos **515 y 3496 de 10000**, lejos del top-10. La punta del
+   pulgar queda oculta tras el teléfono y el centroide de movimiento es
+   mano+móvil, no la punta: un modelo multimodal infiere la pose, la visión
+   clásica por centroide no replica eso. Detalle en
+   [Calibración honesta](#-calibración-honesta-2026-12-16).
+6. **Empaquetado**: repo público con tests (6/6), vídeos de ejemplo propios
+   verificados por hash y frames, y soporte de Windows/PowerShell además de
+   Termux.
+
 > ⚠️ Si grabas tus propios vídeos de prueba, usa un PIN de prueba, no tu
-> PIN real de uso diario, y no publiques vídeos donde se vea la pantalla.
+> PIN real de uso diario, y no publiques vídeos donde se vea la pantalla ni
+> tu portapapeles.
