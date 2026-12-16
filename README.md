@@ -167,9 +167,10 @@ Mejora en las cinco tomas, pero **lejos del top-10** — no es una réplica del
 
 ## 🎬 Vídeos de prueba
 
-Este repo **no incluye vídeos**: son material de terceros o grabaciones
-personales, y el `.gitignore` los excluye (`*.mp4`, `pin-toma-*.mp4`,
-`mi-pin*.mp4`, …). Para crear los tuyos:
+El repo solo incluye los vídeos de ejemplo propios de `samples/` (ver
+sección final). El material de terceros queda fuera y el `.gitignore`
+excluye el resto de vídeos, con la excepción de `samples/*.mp4`.
+Para crear los tuyos:
 
 ```bash
 # Graba tu propio vídeo tecleando tu PIN con la pantalla oculta,
