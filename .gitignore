@@ -1,0 +1,28 @@
+# Vídeos de prueba: nunca se suben al repo (material propio o de terceros)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+pin-toma-*.mp4
+mi-pin*.mp4
+linkedin-video*
+
+# Frames extraídos
+frames/
+*.jpg
+*.jpeg
+*.png
+!assets/*.png
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Temporales / sistema
+*.zip
+.DS_Store
+
+# Excepción: vídeos de ejemplo propios del proyecto
+!samples/*.mp4
